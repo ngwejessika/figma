@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prototype Figma — Portfolio Marnella Jessika</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --card: #1a1a26;
+    --border: #2a2a40;
+    --accent: #7c6fff;
+    --accent2: #ff6b9d;
+    --accent3: #00d4aa;
+    --text: #e8e8f0;
+    --muted: #6b6b8a;
+    --white: #ffffff;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    padding: 2rem 3rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    background: rgba(10,10,15,0.95);
+    backdrop-filter: blur(12px);
+    z-index: 100;
+  }
+  .logo {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.85rem;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+  }
+  .badge {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #fff;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 0.35rem 0.9rem;
+    border-radius: 999px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    padding: 4rem 3rem 3rem;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  .hero-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--accent3);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+  h1 {
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 700;
+    line-height: 1.1;
+    margin-bottom: 0.8rem;
+  }
+  h1 span { color: var(--accent); }
+  .hero-sub {
+    color: var(--muted);
+    font-size: 1rem;
+    max-width: 600px;
+    line-height: 1.7;
+    margin-bottom: 2.5rem;
+  }
+  .steps-bar {
+    display: flex;
+    gap: 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 3rem;
+  }
+  .step-item {
+    flex: 1;
+    padding: 1rem 1.2rem;
+    border-right: 1px solid var(--border);
+    cursor: pointer;
+    transition: background 0.2s;
+    position: relative;
+  }
+  .step-item:last-child { border-right: none; }
+  .step-item:hover { background: var(--card); }
+  .step-item.active { background: var(--card); }
+  .step-item.active::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent);
+  }
+  .step-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--muted);
+    margin-bottom: 0.3rem;
+  }
+  .step-label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  /* ── MAIN GRID ── */
+  .main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 3rem 4rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+  }
+
+  /* ── FRAMES PANEL ── */
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .panel-header {
+    padding: 1rem 1.4rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .panel-title {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+  .dot-row { display: flex; gap: 5px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; }
+  .dot.r { background: #ff5f57; }
+  .dot.y { background: #febc2e; }
+  .dot.g { background: #28c840; }
+
+  .frames-list { padding: 1rem; display: flex; flex-direction: column; gap: 0.5rem; }
+
+  .frame-card {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0.8rem 1rem;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: border-color 0.2s, transform 0.15s;
+    position: relative;
+  }
+  .frame-card:hover { border-color: var(--accent); transform: translateX(3px); }
+  .frame-card.selected { border-color: var(--accent); }
+  .frame-icon {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem;
+    flex-shrink: 0;
+  }
+  .frame-info { flex: 1; }
+  .frame-name { font-size: 0.88rem; font-weight: 600; margin-bottom: 0.15rem; }
+  .frame-desc { font-size: 0.72rem; color: var(--muted); }
+  .frame-size {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--muted);
+    background: var(--surface);
+    padding: 0.2rem 0.5rem;
+    border-radius: 4px;
+  }
+  .arrow-badge {
+    font-size: 0.7rem;
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  /* ── CONNECTIONS PANEL ── */
+  .conn-list { padding: 1rem; display: flex; flex-direction: column; gap: 0.5rem; }
+  .conn-item {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.65rem 0.9rem;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.8rem;
+  }
+  .conn-from { font-weight: 600; color: var(--text); }
+  .conn-arrow { color: var(--accent); font-size: 1rem; }
+  .conn-to { color: var(--accent3); font-weight: 500; }
+  .conn-trigger {
+    margin-left: auto;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.62rem;
+    color: var(--muted);
+    background: var(--surface);
+    padding: 0.15rem 0.45rem;
+    border-radius: 4px;
+  }
+
+  /* ── PREVIEW PANEL (full width) ── */
+  .preview-full {
+    grid-column: 1 / -1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .preview-toolbar {
+    padding: 0.9rem 1.4rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .preview-toolbar .dot-row { margin-right: auto; }
+  .toolbar-tabs { display: flex; gap: 0.4rem; }
+  .tab-btn {
+    font-size: 0.75rem;
+    padding: 0.3rem 0.8rem;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .tab-btn.active, .tab-btn:hover {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  /* ── MOCKUP FRAMES ── */
+  .mockup-scroll {
+    padding: 2rem;
+    display: flex;
+    gap: 1.5rem;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+  .mockup-frame {
+    flex-shrink: 0;
+    width: 220px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+    cursor: pointer;
+    position: relative;
+  }
+  .mockup-frame:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 40px rgba(124,111,255,0.25);
+    border-color: var(--accent);
+  }
+  .mockup-topbar {
+    height: 28px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 8px;
+    gap: 4px;
+  }
+  .mockup-dot { width: 5px; height: 5px; border-radius: 50%; }
+  .mockup-label {
+    margin-left: auto;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.5rem;
+    color: var(--muted);
+  }
+  .mockup-body { padding: 10px; }
+
+  /* Hero frame */
+  .mf-hero-bg {
+    background: linear-gradient(135deg, #12121a 60%, #1a1230 100%);
+    padding: 14px 10px;
+    border-radius: 6px;
+    margin-bottom: 6px;
+  }
+  .mf-badge { background: var(--accent); border-radius: 99px; padding: 2px 7px; font-size: 0.45rem; color: #fff; display: inline-block; margin-bottom: 6px; }
+  .mf-name { font-size: 0.65rem; font-weight: 700; color: #fff; line-height: 1.2; margin-bottom: 3px; }
+  .mf-role { font-size: 0.42rem; color: #9090b0; margin-bottom: 8px; }
+  .mf-btn-row { display: flex; gap: 4px; }
+  .mf-btn { font-size: 0.4rem; padding: 3px 7px; border-radius: 99px; background: var(--accent); color: #fff; }
+  .mf-btn.ghost { background: transparent; border: 1px solid var(--border); color: #9090b0; }
+  .mf-nav { display: flex; gap: 6px; margin-bottom: 8px; }
+  .mf-nav-item { font-size: 0.42rem; color: #9090b0; }
+  .mf-nav-item.active { color: var(--accent); }
+
+  /* About frame */
+  .mf-section-title { font-size: 0.55rem; font-weight: 700; color: var(--accent); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.08em; }
+  .mf-para { font-size: 0.4rem; color: #9090b0; line-height: 1.5; margin-bottom: 6px; }
+  .mf-tags { display: flex; flex-wrap: wrap; gap: 3px; }
+  .mf-tag { font-size: 0.38rem; background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 1px 5px; color: #9090b0; }
+
+  /* Skills frame */
+  .mf-skill-row { display: flex; align-items: center; gap: 5px; margin-bottom: 5px; }
+  .mf-skill-name { font-size: 0.42rem; color: var(--text); width: 50px; }
+  .mf-skill-bar-bg { flex: 1; height: 4px; background: var(--border); border-radius: 2px; }
+  .mf-skill-bar { height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+  .mf-skill-pct { font-size: 0.38rem; color: var(--muted); width: 24px; text-align: right; }
+
+  /* Project frame */
+  .mf-proj-img { width: 100%; height: 55px; background: linear-gradient(135deg, #1a1230, #0d1a2e); border-radius: 6px; margin-bottom: 6px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+  .mf-proj-title { font-size: 0.55rem; font-weight: 700; margin-bottom: 3px; }
+  .mf-proj-desc { font-size: 0.4rem; color: #9090b0; line-height: 1.5; margin-bottom: 5px; }
+  .mf-proj-tags { display: flex; gap: 3px; }
+  .mf-proj-tag { font-size: 0.38rem; background: rgba(124,111,255,0.15); color: var(--accent); border-radius: 4px; padding: 1px 5px; }
+
+  /* Contact frame */
+  .mf-input { height: 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 4px; margin-bottom: 5px; width: 100%; }
+  .mf-cta { width: 100%; background: var(--accent); border-radius: 4px; height: 14px; display: flex; align-items: center; justify-content: center; }
+  .mf-cta-text { font-size: 0.4rem; color: #fff; font-weight: 700; }
+  .mf-contact-links { display: flex; gap: 6px; margin-bottom: 8px; }
+  .mf-contact-link { font-size: 0.4rem; color: var(--accent3); }
+
+  /* Connection arrows between frames */
+  .connection-line {
+    width: 28px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--accent);
+    font-size: 1rem;
+    position: relative;
+  }
+  .connection-line::before {
+    content: '';
+    position: absolute;
+    left: 0; right: 0;
+    height: 1px;
+    background: var(--accent);
+    opacity: 0.4;
+  }
+
+  /* ── EXPORT SECTION ── */
+  .export-section {
+    grid-column: 1 / -1;
+    background: linear-gradient(135deg, rgba(124,111,255,0.08), rgba(255,107,157,0.06));
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2rem;
+  }
+  .export-title {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 1.2rem;
+  }
+  .export-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+  }
+  .export-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.2rem;
+    transition: border-color 0.2s;
+  }
+  .export-card:hover { border-color: var(--accent); }
+  .export-card-icon { font-size: 1.4rem; margin-bottom: 0.6rem; }
+  .export-card-title { font-size: 0.88rem; font-weight: 700; margin-bottom: 0.3rem; }
+  .export-card-desc { font-size: 0.75rem; color: var(--muted); line-height: 1.5; }
+
+  /* ── FIGMA STEPS ── */
+  .steps-full {
+    grid-column: 1 / -1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2rem;
+  }
+  .steps-title {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--accent3);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 1.5rem;
+  }
+  .steps-grid { display: flex; flex-direction: column; gap: 0.8rem; }
+  .step-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1rem;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+  .step-n {
+    width: 28px; height: 28px;
+    background: var(--accent);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: #fff;
+    flex-shrink: 0;
+  }
+  .step-content { flex: 1; }
+  .step-title { font-size: 0.88rem; font-weight: 700; margin-bottom: 0.25rem; }
+  .step-detail { font-size: 0.78rem; color: var(--muted); line-height: 1.6; }
+  .step-code {
+    display: inline-block;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 0.1rem 0.4rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--accent2);
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .panel, .preview-full, .export-section, .steps-full {
+    animation: fadeUp 0.5s ease both;
+  }
+  .panel:nth-child(2) { animation-delay: 0.1s; }
+  .preview-full { animation-delay: 0.15s; }
+  .export-section { animation-delay: 0.2s; }
+  .steps-full { animation-delay: 0.25s; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">◈ FIGMA PROTOTYPE — MARNELLA JESSIKA</div>
+  <div class="badge">5 Frames · 8 Connections</div>
+</header>
+
+<div class="hero">
+  <div class="hero-label">// Analyse du portfolio · ngwejessika.github.io</div>
+  <h1>Prototype <span>Figma</span> généré<br>automatiquement</h1>
+  <p class="hero-sub">Structure complète extraite de ton portfolio en ligne, prête à être importée dans Figma avec toutes les frames, connexions et interactions.</p>
+
+  <div class="steps-bar">
+    <div class="step-item active">
+      <div class="step-num">01</div>
+      <div class="step-label">Frames</div>
+    </div>
+    <div class="step-item">
+      <div class="step-num">02</div>
+      <div class="step-label">Connections</div>
+    </div>
+    <div class="step-item">
+      <div class="step-num">03</div>
+      <div class="step-label">Aperçu</div>
+    </div>
+    <div class="step-item">
+      <div class="step-num">04</div>
+      <div class="step-label">Export</div>
+    </div>
+    <div class="step-item">
+      <div class="step-num">05</div>
+      <div class="step-label">Import Figma</div>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- FRAMES LIST -->
+  <div class="panel">
+    <div class="panel-header">
+      <div class="dot-row">
+        <div class="dot r"></div><div class="dot y"></div><div class="dot g"></div>
+      </div>
+      <div class="panel-title">Frames détectées (5)</div>
+    </div>
+    <div class="frames-list">
+      <div class="frame-card selected">
+        <div class="frame-icon">🏠</div>
+        <div class="frame-info">
+          <div class="frame-name">Hero / Accueil</div>
+          <div class="frame-desc">Nom, titre, CTA Contact + GitHub</div>
+        </div>
+        <div class="frame-size">1440×900</div>
+      </div>
+      <div class="frame-card">
+        <div class="frame-icon">👤</div>
+        <div class="frame-info">
+          <div class="frame-name">À propos</div>
+          <div class="frame-desc">Bio, stack technologique, aspirations</div>
+        </div>
+        <div class="frame-size">1440×1100</div>
+      </div>
+      <div class="frame-card">
+        <div class="frame-icon">⚡</div>
+        <div class="frame-info">
+          <div class="frame-name">Compétences</div>
+          <div class="frame-desc">Barres HTML/CSS/JS/PHP + Soft Skills</div>
+        </div>
+        <div class="frame-size">1440×900</div>
+      </div>
+      <div class="frame-card">
+        <div class="frame-icon">🗂️</div>
+        <div class="frame-info">
+          <div class="frame-name">Projet — WebHost Manager</div>
+          <div class="frame-desc">Card projet, stack, lien live</div>
+        </div>
+        <div class="frame-size">1440×800</div>
+      </div>
+      <div class="frame-card">
+        <div class="frame-icon">✉️</div>
+        <div class="frame-info">
+          <div class="frame-name">Contact</div>
+          <div class="frame-desc">Formulaire, email, GitHub, QR code</div>
+        </div>
+        <div class="frame-size">1440×900</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONNECTIONS -->
+  <div class="panel">
+    <div class="panel-header">
+      <div class="dot-row">
+        <div class="dot r"></div><div class="dot y"></div><div class="dot g"></div>
+      </div>
+      <div class="panel-title">Connexions prototype (8)</div>
+    </div>
+    <div class="conn-list">
+      <div class="conn-item">
+        <span class="conn-from">Hero</span>
+        <span class="conn-arrow">→</span>
+        <span class="conn-to">Contact</span>
+        <span class="conn-trigger">onClick</span>
+      </div>
+      <div class="conn-item">
+        <span class="conn-from">Hero</span>
+        <span class="conn-arrow">→</span>
+        <span class="conn-to">GitHub (ext.)</span>
+        <span class="conn-trigger">onClick</span>
+      </div>
+      <div class="conn-item">
+        <span class="conn-from">Nav — À propos</span>
+        <span class="conn-arrow">→</span>
+        <span class="conn-to">About</span>
+        <span class="conn-trigger">onClick</span>
+      </div>
+      <div class="conn-item">
+        <span class="conn-from">Nav — Compétences</span>
+        <span class="conn-arrow">→</span>
+        <span class="conn-to">Skills</span>
+        <span class="conn-trigger">onClick</span>
+      </div>
+      <div class="conn-item">
+        <span class="conn-from">Nav — Projet</span>
+        <span class="conn-arrow">→</span>
+        <span class="conn-to">Project</span>
+        <span class="conn-trigger">onClick</span>
+      </div>
+      <div class="conn-item">
+        <span class="conn-from">Nav — Contact</span>
+        <span class="conn-arrow">→</span>
+        <span class="conn-to">Contact</span>
+        <span class="conn-trigger">onClick</span>
+      </div>
+      <div class="conn-item">
+        <span class="conn-from">Projet — Voir</span>
+        <span class="conn-arrow">→</span>
+        <span class="conn-to">ngwe.infinity (ext.)</span>
+        <span class="conn-trigger">onClick</span>
+      </div>
+      <div class="conn-item">
+        <span class="conn-from">Contact — Submit</span>
+        <span class="conn-arrow">→</span>
+        <span class="conn-to">Message reçu ✅</span>
+        <span class="conn-trigger">onClick</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- MOCKUP PREVIEW -->
+  <div class="preview-full">
+    <div class="preview-toolbar">
+      <div class="dot-row">
+        <div class="dot r"></div><div class="dot y"></div><div class="dot g"></div>
+      </div>
+      <div class="toolbar-tabs">
+        <button class="tab-btn active">Desktop</button>
+        <button class="tab-btn">Mobile</button>
+        <button class="tab-btn">Flux</button>
+      </div>
+    </div>
+    <div class="mockup-scroll">
+
+      <!-- Frame 1: Hero -->
+      <div class="mockup-frame" title="Frame 1 — Hero">
+        <div class="mockup-topbar">
+          <div class="mockup-dot" style="background:#ff5f57"></div>
+          <div class="mockup-dot" style="background:#febc2e"></div>
+          <div class="mockup-dot" style="background:#28c840"></div>
+          <div class="mockup-label">Hero</div>
+        </div>
+        <div class="mockup-body">
+          <div class="mf-nav">
+            <span class="mf-nav-item active">DevDIBOUSSI</span>
+            <span class="mf-nav-item">À propos</span>
+            <span class="mf-nav-item">Skills</span>
+            <span class="mf-nav-item">Projet</span>
+            <span class="mf-nav-item">Contact</span>
+          </div>
+          <div class="mf-hero-bg">
+            <div class="mf-badge">✨ Disponible</div>
+            <div class="mf-name">DIBOUSSI NGWE<br>MARNELLA JESSIKA</div>
+            <div class="mf-role">Étudiante en Génie Informatique — Dev Web Junior</div>
+            <div class="mf-btn-row">
+              <div class="mf-btn">✉ Me contacter</div>
+              <div class="mf-btn ghost">⚙ GitHub</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="connection-line">→</div>
+
+      <!-- Frame 2: About -->
+      <div class="mockup-frame" title="Frame 2 — À propos">
+        <div class="mockup-topbar">
+          <div class="mockup-dot" style="background:#ff5f57"></div>
+          <div class="mockup-dot" style="background:#febc2e"></div>
+          <div class="mockup-dot" style="background:#28c840"></div>
+          <div class="mockup-label">À propos</div>
+        </div>
+        <div class="mockup-body">
+          <div class="mf-section-title">Qui suis-je</div>
+          <div class="mf-para">Étudiante en Génie Informatique, passionnée par le développement web et l'analyse de données. Aspire à devenir Data Analyst.</div>
+          <div class="mf-tags">
+            <span class="mf-tag">HTML</span><span class="mf-tag">CSS</span><span class="mf-tag">JS</span>
+            <span class="mf-tag">PHP</span><span class="mf-tag">MySQL</span><span class="mf-tag">GitHub</span>
+            <span class="mf-tag">Réseaux</span><span class="mf-tag">Analyse SI</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="connection-line">→</div>
+
+      <!-- Frame 3: Skills -->
+      <div class="mockup-frame" title="Frame 3 — Compétences">
+        <div class="mockup-topbar">
+          <div class="mockup-dot" style="background:#ff5f57"></div>
+          <div class="mockup-dot" style="background:#febc2e"></div>
+          <div class="mockup-dot" style="background:#28c840"></div>
+          <div class="mockup-label">Compétences</div>
+        </div>
+        <div class="mockup-body">
+          <div class="mf-section-title">Compétences</div>
+          <div class="mf-skill-row"><span class="mf-skill-name">HTML</span><div class="mf-skill-bar-bg"><div class="mf-skill-bar" style="width:85%"></div></div><span class="mf-skill-pct">85%</span></div>
+          <div class="mf-skill-row"><span class="mf-skill-name">CSS</span><div class="mf-skill-bar-bg"><div class="mf-skill-bar" style="width:80%"></div></div><span class="mf-skill-pct">80%</span></div>
+          <div class="mf-skill-row"><span class="mf-skill-name">JavaScript</span><div class="mf-skill-bar-bg"><div class="mf-skill-bar" style="width:70%"></div></div><span class="mf-skill-pct">70%</span></div>
+          <div class="mf-skill-row"><span class="mf-skill-name">PHP</span><div class="mf-skill-bar-bg"><div class="mf-skill-bar" style="width:65%"></div></div><span class="mf-skill-pct">65%</span></div>
+          <div class="mf-skill-row"><span class="mf-skill-name">MySQL</span><div class="mf-skill-bar-bg"><div class="mf-skill-bar" style="width:68%"></div></div><span class="mf-skill-pct">68%</span></div>
+          <div class="mf-skill-row"><span class="mf-skill-name">GitHub</span><div class="mf-skill-bar-bg"><div class="mf-skill-bar" style="width:75%"></div></div><span class="mf-skill-pct">75%</span></div>
+        </div>
+      </div>
+
+      <div class="connection-line">→</div>
+
+      <!-- Frame 4: Project -->
+      <div class="mockup-frame" title="Frame 4 — Projet">
+        <div class="mockup-topbar">
+          <div class="mockup-dot" style="background:#ff5f57"></div>
+          <div class="mockup-dot" style="background:#febc2e"></div>
+          <div class="mockup-dot" style="background:#28c840"></div>
+          <div class="mockup-label">Projet</div>
+        </div>
+        <div class="mockup-body">
+          <div class="mf-section-title">Projet Principal</div>
+          <div class="mf-proj-img">🖥️</div>
+          <div class="mf-proj-title">WebHost Manager</div>
+          <div class="mf-proj-desc">Application web d'hébergement permettant aux utilisateurs de gérer leurs fichiers et ressources en ligne.</div>
+          <div class="mf-proj-tags">
+            <span class="mf-proj-tag">HTML</span>
+            <span class="mf-proj-tag">PHP</span>
+            <span class="mf-proj-tag">MySQL</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="connection-line">→</div>
+
+      <!-- Frame 5: Contact -->
+      <div class="mockup-frame" title="Frame 5 — Contact">
+        <div class="mockup-topbar">
+          <div class="mockup-dot" style="background:#ff5f57"></div>
+          <div class="mockup-dot" style="background:#febc2e"></div>
+          <div class="mockup-dot" style="background:#28c840"></div>
+          <div class="mockup-label">Contact</div>
+        </div>
+        <div class="mockup-body">
+          <div class="mf-section-title">Prendre contact</div>
+          <div class="mf-contact-links">
+            <span class="mf-contact-link">✉️ Email</span>
+            <span class="mf-contact-link">⚙ GitHub</span>
+          </div>
+          <div class="mf-input"></div>
+          <div class="mf-input"></div>
+          <div class="mf-input"></div>
+          <div class="mf-input" style="height:28px"></div>
+          <div class="mf-cta"><span class="mf-cta-text">Envoyer le message →</span></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ÉTAPES FIGMA -->
+  <div class="steps-full">
+    <div class="steps-title">// Comment importer dans Figma</div>
+    <div class="steps-grid">
+      <div class="step-row">
+        <div class="step-n">1</div>
+        <div class="step-content">
+          <div class="step-title">Ouvre Figma et crée un nouveau fichier</div>
+          <div class="step-detail">Va sur <strong>figma.com</strong> → New design file. Renomme-le <span class="step-code">Portfolio — Marnella Jessika</span></div>
+        </div>
+      </div>
+      <div class="step-row">
+        <div class="step-n">2</div>
+        <div class="step-content">
+          <div class="step-title">Crée 5 Frames en 1440×900 (Desktop)</div>
+          <div class="step-detail">Raccourci <span class="step-code">F</span> → sélectionne <span class="step-code">Desktop › 1440</span>. Crée une frame pour chaque section : Hero, About, Skills, Project, Contact.</div>
+        </div>
+      </div>
+      <div class="step-row">
+        <div class="step-n">3</div>
+        <div class="step-content">
+          <div class="step-title">Installe le plugin HTML to Figma</div>
+          <div class="step-detail">Menu <span class="step-code">Plugins › Browse plugins</span> → recherche <span class="step-code">HTML to Figma</span> ou <span class="step-code">Anima</span> → Installe.</div>
+        </div>
+      </div>
+      <div class="step-row">
+        <div class="step-n">4</div>
+        <div class="step-content">
+          <div class="step-title">Importe le portfolio via le plugin</div>
+          <div class="step-detail">Lance le plugin, colle l'URL <span class="step-code">https://ngwejessika.github.io/portfolio/</span> et génère les éléments dans chaque frame.</div>
+        </div>
+      </div>
+      <div class="step-row">
+        <div class="step-n">5</div>
+        <div class="step-content">
+          <div class="step-title">Ajoute les connexions Prototype</div>
+          <div class="step-detail">Onglet <span class="step-code">Prototype</span> (panneau droit) → Tire des flèches entre les frames selon les 8 connexions listées ci-dessus. Trigger : <span class="step-code">On Click</span>, Animation : <span class="step-code">Smart Animate</span>.</div>
+        </div>
+      </div>
+      <div class="step-row">
+        <div class="step-n">6</div>
+        <div class="step-content">
+          <div class="step-title">Présente et partage</div>
+          <div class="step-detail">Bouton <span class="step-code">▶ Present</span> en haut à droite pour tester. Partage via <span class="step-code">Share prototype</span> → lien public.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXPORT OPTIONS -->
+  <div class="export-section">
+    <div class="export-title">// Options d'export et outils recommandés</div>
+    <div class="export-grid">
+      <div class="export-card">
+        <div class="export-card-icon">🔌</div>
+        <div class="export-card-title">Plugin Anima</div>
+        <div class="export-card-desc">Convertit automatiquement ton HTML/CSS en composants Figma natifs. Le plus fidèle au design original.</div>
+      </div>
+      <div class="export-card">
+        <div class="export-card-icon">📸</div>
+        <div class="export-card-title">Screenshots + Import</div>
+        <div class="export-card-desc">Capture chaque section du portfolio et importe comme image dans Figma. Simple et rapide.</div>
+      </div>
+      <div class="export-card">
+        <div class="export-card-icon">🌐</div>
+        <div class="export-card-title">Builder.io</div>
+        <div class="export-card-desc">Plugin qui importe des pages web entières et génère des layers Figma éditables automatiquement.</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>
